@@ -9,6 +9,7 @@ on:
       - main
 
 permissions:
+  actions: write
   contents: read
   pages: write
   id-token: write
@@ -64,3 +65,10 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
+      # Scheduled workflows in public repos are disabled after 60 days
+      # without repo activity. Re-enable proactively to keep the schedule alive.
+      - name: Keep scheduled workflow alive
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/refresh-and-deploy.yml/enable"
